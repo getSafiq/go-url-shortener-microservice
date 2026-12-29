@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: Go URL Shortener Microservice API
+  version: 1.0.0
+  description: Clean-architecture URL shortener with Redis caching, PostgreSQL persistence, and click analytics.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+  /api/v1/urls:
+    post:
+      summary: Create a shortened URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  example: https://github.com/getSafiq
+                custom_code:
+                  type: string
+                  example: safiq
+                ttl_seconds:
+                  type: integer
+                  example: 86400
+      responses:
+        "201":
+          description: Short URL created
+        "400":
+          description: Invalid URL or custom code
+        "409":
+          description: Custom code already exists
+    get:
+      summary: List recent shortened URLs
+      responses:
+        "200":
+          description: Array of short URLs
+  /api/v1/urls/{code}:
+    get:
+      summary: Get metadata for a short URL
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Short URL metadata
+        "404":
+          description: Not found
+    delete:
+      summary: Delete a short URL
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+  /api/v1/urls/{code}/analytics:
+    get:
+      summary: Get click analytics for a short URL
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analytics summary
+        "404":
+          description: Not found
+  /{code}:
+    get:
+      summary: Redirect to original target URL and record click
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to target URL
+        "404":
+          description: Not found
+        "410":
+          description: Short URL expired
