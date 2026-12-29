@@ -1,0 +1,26 @@
+# Binaries
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test / coverage
+*.test
+*.out
+coverage.html
+
+# Env / local
+.env
+.env.local
+data/
+*.db
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
